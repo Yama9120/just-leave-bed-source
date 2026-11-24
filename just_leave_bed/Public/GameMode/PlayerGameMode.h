@@ -38,6 +38,7 @@ public:
 	bool CanPause() const;
 	void EnterDreamGame();
 	void StartIntroCutscene();
+	void StartWakeCutscene();
 
 protected:
 	APlayerGameMode();
@@ -75,6 +76,8 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
 	TObjectPtr<ULevelSequence> IntroCutscene;
+	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
+	TObjectPtr<ULevelSequence> WakeCutscene;
 
 private:
 	void HandleDreamGameFinished(bool bSuccess);

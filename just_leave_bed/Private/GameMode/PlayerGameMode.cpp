@@ -193,6 +193,34 @@ void APlayerGameMode::StartIntroCutscene()
 	}
 }
 
+void APlayerGameMode::StartWakeCutscene()
+{
+	if (WakeCutscene && CutsceneManager)
+	{
+		// 起床ムービー（2Dゲーム→3Dゲーム）のフェーズに遷移する
+		SetPhase(EGamePhase::EGP_2DTo3DMovie);
+
+		// 操作キャラにViewTargetを切り替える
+		if (AMyPlayerController* PlayerController = GetMyPlayerController())
+		{
+			if (APawn* Pawn = PlayerController->GetPawn())
+			{
+				PlayerController->SetViewTarget(Pawn);
+			}
+		}
+
+		// 起床ムービーを再生する
+		CutsceneManager->PlayCutscene(WakeCutscene);
+
+		// スキップガイドウィジェットを表示する
+		ActiveSkipGuideWidget = CreateWidget<UUserWidget>(GetMyPlayerController(), SkipGuideWidgetClass);
+		if (ActiveSkipGuideWidget)
+		{
+			ActiveSkipGuideWidget->AddToViewport();
+		}
+	}
+}
+
 void APlayerGameMode::HandleDreamGameFinished(bool bSuccess)
 {
 	if (bSuccess)
@@ -208,16 +236,8 @@ void APlayerGameMode::HandleDreamGameFinished(bool bSuccess)
 			ActiveDreamGameWidget = nullptr;
 		}
 
-		// ----------------------------------------------------------
-		// 2Dゲームクリア後、フェーズを切り替える（※現在は仮に3Dゲームフェーズに戻す）
-		SetPhase(EGamePhase::EGP_3DGame);
-
-		// 仮繋ぎ: Wakeムービー実装時にカットシーン経由へ差し替え
-		if (AMyPlayerController* PC = GetMyPlayerController())
-		{
-			PC->SetViewTarget(PC->GetPawn());
-		}
-		// ----------------------------------------------------------
+		// 起床ムービー（2Dゲーム→3Dゲーム）を再生する
+		StartWakeCutscene();
 	}
 	else
 	{
