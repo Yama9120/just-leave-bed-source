@@ -40,6 +40,10 @@ void APlayerGameMode::BeginPlay()
 	{
 		CutsceneManager->OnCutsceneFinished.AddDynamic(this, &APlayerGameMode::HandleIntroCutsceneFinished);
 	}
+	if (WakeCutscene)
+	{
+		CutsceneManager->OnCutsceneFinished.AddDynamic(this, &APlayerGameMode::HandleWakeCutsceneFinished);
+	}
 
 	// RetrySubsystemのバインドを行う
 	BindRetrySubsystem();
@@ -305,6 +309,26 @@ AMyPlayerController* APlayerGameMode::GetMyPlayerController() const
 void APlayerGameMode::HandleIntroCutsceneFinished()
 {
 	EnterDreamGame();
+}
+
+void APlayerGameMode::HandleWakeCutsceneFinished()
+{
+	// 現在のフェーズが起床（2Dto3D）ムービーでない場合は何もしない
+	if (CurrentPhase != EGamePhase::EGP_2DTo3DMovie)
+	{
+		return;
+	}
+
+	// 3Dゲームフェーズに遷移する
+	SetPhase(EGamePhase::EGP_3DGame);
+
+	// スキップガイドがあれば削除する
+	if (ActiveSkipGuideWidget)
+	{
+		// スキップガイドウィジェットを削除する
+		ActiveSkipGuideWidget->RemoveFromParent();
+		ActiveSkipGuideWidget = nullptr;
+	}
 }
 
 void APlayerGameMode::BindRetrySubsystem()

@@ -85,6 +85,8 @@ private:
 
 	UFUNCTION()
 	void HandleIntroCutsceneFinished();
+	UFUNCTION()
+	void HandleWakeCutsceneFinished();
 
 	void BindRetrySubsystem();
 	UFUNCTION()
