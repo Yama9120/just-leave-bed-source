@@ -46,4 +46,7 @@ protected:
 	// 再生中のレベルシーケンスプレイヤー(再生中の生存保証を兼ねる)
 	UPROPERTY()
 	TObjectPtr<ULevelSequencePlayer> LevelSequencePlayer;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
+	FName PlayerBindingTag = TEXT("Player");
 };

@@ -5,6 +5,7 @@
 #include "LevelSequenceActor.h"
 #include "LevelSequencePlayer.h"
 #include "MovieSceneSequencePlaybackSettings.h"
+#include "Kismet/GameplayStatics.h"
 
 UCutsceneManager::UCutsceneManager()
 {
@@ -37,6 +38,23 @@ void UCutsceneManager::PlayCutscene(ULevelSequence* _LevelSequence)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("PlayCutscene: failed to create LevelSequencePlayer."));
 		return;
+	}
+
+	// 実行時の操作キャラをムービー内で動かし、終了後そのまま操作に戻せるようにする
+	APawn* _PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+
+	if (_LevelSequence->FindBindingsByTag(PlayerBindingTag).Num() > 0)
+	{
+		if (_PlayerPawn && _OutActor)
+		{
+			// レベルシーケンス内のPlayerBindingTagに紐づくアクターを操作キャラに置き換える
+			// タグが付いていないシーケンス（イントロなど）では何も起きない
+			_OutActor->SetBindingByTag(PlayerBindingTag, {_PlayerPawn}, false);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("PlayCutscene: player pawn not found. Player binding is not applied."));
+		}
 	}
 
 	// 再生終了時コールバックを購読して再生開始
