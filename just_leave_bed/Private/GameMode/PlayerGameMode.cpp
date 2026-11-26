@@ -322,6 +322,18 @@ void APlayerGameMode::HandleWakeCutsceneFinished()
 	// 3Dゲームフェーズに遷移する
 	SetPhase(EGamePhase::EGP_3DGame);
 
+	AMyPlayerController* PlayerController = GetMyPlayerController();
+	if (PlayerController)
+	{
+		APawn* Pawn = PlayerController->GetPawn();
+		if (Pawn)
+		{
+			// カメラをキャラの向きへ合わせる
+			FRotator NewControlRotation = Pawn->GetActorRotation();
+			PlayerController->SetControlRotation(NewControlRotation);
+		}
+	}
+
 	// スキップガイドがあれば削除する
 	if (ActiveSkipGuideWidget)
 	{
