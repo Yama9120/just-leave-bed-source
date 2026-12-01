@@ -32,10 +32,13 @@ class JUST_LEAVE_BED_API APlayerCharacter : public ACharacter
 public:
 	APlayerCharacter();
 	virtual void Tick(float DeltaTime) override;
-	void SetGameplayActive(bool bActive);
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void Jump() override;
 	void ToggleCrouch();
+
+	UFUNCTION(BlueprintPure)
+	bool IsGameplayActive() const { return bGameplayActive; }
+	void SetGameplayActive(bool bActive);
 
 	UFUNCTION(BlueprintCallable, Category = "Character")
 	void SetRotationMode(ERotationMode NewRotationMode);
