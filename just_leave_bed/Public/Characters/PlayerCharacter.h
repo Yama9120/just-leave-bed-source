@@ -40,6 +40,12 @@ public:
 	bool IsGameplayActive() const { return bGameplayActive; }
 	void SetGameplayActive(bool bActive);
 
+	// 寝ているかどうかを返す（ABPで寝姿勢のステートに使う）
+	UFUNCTION(BlueprintPure)
+	bool IsSleeping() const { return bIsSleeping; }
+	// 寝ている状態を解除する（起床ムービーの開始時に呼ぶ）
+	void WakeUp() { bIsSleeping = false; }
+
 	UFUNCTION(BlueprintCallable, Category = "Character")
 	void SetRotationMode(ERotationMode NewRotationMode);
 
@@ -151,6 +157,7 @@ private:
 	bool bWasCrouchedLastFrame = false;
 
 	bool bGameplayActive = false;
+	bool bIsSleeping = true;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Combat")
 	UAnimMontage* DodgeMontage;
