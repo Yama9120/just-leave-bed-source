@@ -345,6 +345,9 @@ void APlayerGameMode::HandleWakeCutsceneFinished()
 			// カメラをキャラの向きへ合わせる
 			FRotator NewControlRotation = Pawn->GetActorRotation();
 			PlayerController->SetControlRotation(NewControlRotation);
+
+			// カメラのブレンドを設定する
+			PlayerController->SetViewTargetWithBlend(Pawn, WakeCameraBlendTime);
 		}
 	}
 

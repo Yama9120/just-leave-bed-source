@@ -78,6 +78,8 @@ protected:
 	TObjectPtr<ULevelSequence> IntroCutscene;
 	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
 	TObjectPtr<ULevelSequence> WakeCutscene;
+	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
+	float WakeCameraBlendTime = 0.5f;
 
 private:
 	void HandleDreamGameFinished(bool bSuccess);
