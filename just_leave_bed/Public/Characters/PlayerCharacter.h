@@ -32,6 +32,7 @@ class JUST_LEAVE_BED_API APlayerCharacter : public ACharacter
 public:
 	APlayerCharacter();
 	virtual void Tick(float DeltaTime) override;
+	void SetGameplayActive(bool bActive);
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void Jump() override;
 	void ToggleCrouch();
@@ -145,6 +146,8 @@ private:
 	float PreviousActorZ = 0.f;
 	bool bWasOnGround = false;
 	bool bWasCrouchedLastFrame = false;
+
+	bool bGameplayActive = false;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Combat")
 	UAnimMontage* DodgeMontage;

@@ -65,6 +65,9 @@ void APlayerCharacter::BeginPlay()
 
 	// ResultReceiverのOnResultに、RetrySubsystemをバインドする
 	BindRetrySubsystem();
+
+	// 3Dゲーム用の処理を無効にする
+	SetGameplayActive(false);
 }
 
 void APlayerCharacter::BindRetrySubsystem()
@@ -356,7 +359,37 @@ void APlayerCharacter::Tick(float DeltaTime)
 	const FVector SmoothedCameraLocation = FMath::VInterpTo(CurrentCameraLocation, TargetCameraLocation, DeltaTime, CameraInterpSpeed);
 	SpringArm->TargetOffset = SmoothedCameraLocation;
 
-	UpdateMeshStepSmoothing(DeltaTime);
+	// もし3Dゲーム用の処理が有効になっている場合は、段差でキャラクターが上下する際のメッシュの補間処理を行う
+	if (bGameplayActive)
+	{
+		UpdateMeshStepSmoothing(DeltaTime);
+	}
+}
+
+void APlayerCharacter::SetGameplayActive(bool bActive)
+{
+	bGameplayActive = bActive;
+
+	if (bGameplayActive)
+	{
+		// 当たり判定を有効に
+		SetActorEnableCollision(true);
+		// 移動モードをWalkingに設定
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		// 段差補間の状態をリセットする
+		ResetSmoothingState();
+	}
+	else
+	{
+		// 移動を止める
+		GetCharacterMovement()->StopMovementImmediately();
+		// 移動モードをNoneにして、重力・床への吸着・めり込みの押し出しを止める
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+		// Sequencerでベッドなどにめり込む位置へ置いても押し出されないよう、当たり判定を無効にする
+		SetActorEnableCollision(false);
+		// 段差補間の状態をリセットする
+		ResetSmoothingState();
+	}
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
