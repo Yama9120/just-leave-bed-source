@@ -122,6 +122,20 @@ void APlayerGameMode::SetPhase(EGamePhase NewPhase)
 	if (PlayerController)
 	{
 		PlayerController->RefreshInputProfile();
+
+		APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(PlayerController->GetPawn());
+		if (PlayerCharacter)
+		{
+			// 操作キャラの移動・当たり判定などは3Dゲームフェーズのときだけ有効にする
+			if (CurrentPhase == EGamePhase::EGP_3DGame)
+			{
+				PlayerCharacter->SetGameplayActive(true);
+			}
+			else
+			{
+				PlayerCharacter->SetGameplayActive(false);
+			}
+		}
 	}
 }
 
