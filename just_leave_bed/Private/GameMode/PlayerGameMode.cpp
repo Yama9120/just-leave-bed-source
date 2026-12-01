@@ -224,6 +224,12 @@ void APlayerGameMode::StartWakeCutscene()
 			if (APawn* Pawn = PlayerController->GetPawn())
 			{
 				PlayerController->SetViewTarget(Pawn);
+
+				if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(Pawn))
+				{
+					// 起床ムービーの開始時にキャラを起こす
+					PlayerCharacter->WakeUp();
+				}
 			}
 		}
 
