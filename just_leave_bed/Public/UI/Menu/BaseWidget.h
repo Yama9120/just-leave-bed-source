@@ -45,4 +45,6 @@ protected:
 
 	UFUNCTION()
 	virtual void SetInitialFocus();
+
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 };

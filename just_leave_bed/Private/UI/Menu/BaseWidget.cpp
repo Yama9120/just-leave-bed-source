@@ -6,10 +6,14 @@
 #include "Controllers/MyPlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Framework/Application/SlateApplication.h"
 
 void UBaseWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	// ボタン以外の場所のクリックも受け取れるように、Widget 自体を Hit Test 対象にする
+	SetVisibility(ESlateVisibility::Visible);
 
 	if (ButtonPlay)
 	{
@@ -62,5 +66,21 @@ void UBaseWidget::SetInitialFocus()
 	if (ButtonPlay)
 	{
 		ButtonPlay->FocusInnerButton();
+	}
+}
+
+FReply UBaseWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+
+	// ボタン外のクリックではフォーカスを動かさないよう、今のフォーカス先をそのまま返す
+	TSharedPtr<SWidget> FocusedWidget = FSlateApplication::Get().GetUserFocusedWidget(InMouseEvent.GetUserIndex());
+	if (FocusedWidget.IsValid())
+	{
+		return FReply::Handled().SetUserFocus(FocusedWidget.ToSharedRef(), EFocusCause::SetDirectly);
+	}
+	else
+	{
+		return FReply::Handled();
 	}
 }

@@ -21,6 +21,14 @@ void UMenuButton::NativeOnInitialized()
 	}
 }
 
+void UMenuButton::NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	Super::NativeOnMouseEnter(InGeometry, InMouseEvent);
+
+	// マウスが乗ったボタンにフォーカスを移し、選択表示をフォーカス側に一本化する
+	FocusInnerButton();
+}
+
 void UMenuButton::HandleInnerClicked()
 {
 	OnClicked.Broadcast(this);
