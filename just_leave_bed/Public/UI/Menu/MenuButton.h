@@ -6,6 +6,8 @@
 #include "Blueprint/UserWidget.h"
 #include "MenuButton.generated.h"
 
+class UMenuButtonStyle;
+
 /**
  *
  */
@@ -23,9 +25,21 @@ protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
+	virtual void NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent) override;
+	virtual void NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent) override;
+
+	UPROPERTY(EditAnywhere, Category = "Style")
+	TObjectPtr<UMenuButtonStyle> Style;
 	UPROPERTY(meta = (BindWidget))
 	class UButton* InnerButton;
+	UPROPERTY(meta = (BindWidget))
+	class UBorder* Background;
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* LabelText;
 
 	UFUNCTION()
 	void HandleInnerClicked();
+
+private:
+	void ApplyStyle(bool bSelected);
 };
