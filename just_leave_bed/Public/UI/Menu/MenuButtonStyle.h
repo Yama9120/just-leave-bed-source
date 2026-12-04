@@ -23,4 +23,6 @@ public:
 	FLinearColor NormalTextColor;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FLinearColor SelectedTextColor;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush BackgroundBrush;
 };

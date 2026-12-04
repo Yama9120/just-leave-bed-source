@@ -57,10 +57,16 @@ void UMenuButton::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 
-	// プレビュー用に選択状態を反映する
+	// ボタンに表示する文字を反映する
 	if (LabelText)
 	{
 		LabelText->SetText(ButtonLabel);
+	}
+
+	// スタイルが設定されていれば、背景のブラシをスタイルのものに置き換える
+	if (Style && Background)
+	{
+		Background->UBorder::SetBrush(Style->BackgroundBrush);
 	}
 
 	if (IsDesignTime())
