@@ -27,9 +27,6 @@ void UMenuButton::NativeOnInitialized()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("MenuButton: Style is not set. Button colors are not applied."));
 	}
-
-	// 最初は通常の見た目で表示
-	ApplyStyle(false);
 }
 
 void UMenuButton::NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -54,6 +51,28 @@ void UMenuButton::NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent)
 
 	// フォーカスが外れたら通常状態の見た目に戻す
 	ApplyStyle(false);
+}
+
+void UMenuButton::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+
+	// プレビュー用に選択状態を反映する
+	if (LabelText)
+	{
+		LabelText->SetText(ButtonLabel);
+	}
+
+	if (IsDesignTime())
+	{
+		// デザイン時はプレビュー用の選択状態を反映する
+		ApplyStyle(bPreviewSelected);
+	}
+	else
+	{
+		// 実行時はフォーカス状態に応じて見た目を変えるので、初期状態は通常状態にする
+		ApplyStyle(false);
+	}
 }
 
 void UMenuButton::HandleInnerClicked()

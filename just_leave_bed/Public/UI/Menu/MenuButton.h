@@ -27,9 +27,14 @@ protected:
 
 	virtual void NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent) override;
 	virtual void NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent) override;
+	virtual void NativePreConstruct() override;
 
 	UPROPERTY(EditAnywhere, Category = "Style")
 	TObjectPtr<UMenuButtonStyle> Style;
+	UPROPERTY(EditAnywhere, Category = "Style")
+	FText ButtonLabel;
+	UPROPERTY(EditAnywhere, Category = "Style")
+	bool bPreviewSelected = false;
 	UPROPERTY(meta = (BindWidget))
 	class UButton* InnerButton;
 	UPROPERTY(meta = (BindWidget))
