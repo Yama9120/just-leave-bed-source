@@ -10,6 +10,7 @@
 class UInputAction;
 class UPauseWidget;
 class UBaseWidget;
+class UHUDWidget;
 
 /**
  *
@@ -26,7 +27,11 @@ public:
 	void RefreshInputProfile();
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
+
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UHUDWidget> HUDWidgetClass;
 
 private:
 	void SkipCutscene();

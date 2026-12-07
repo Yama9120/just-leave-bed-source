@@ -19,6 +19,9 @@ class ACineCameraActor;
 class UCutsceneManager;
 class ULevelSequence;
 
+// フェーズが変わったときの通知
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnPhaseChanged, EGamePhase);
+
 /**
  *
  */
@@ -39,6 +42,8 @@ public:
 	void EnterDreamGame();
 	void StartIntroCutscene();
 	void StartWakeCutscene();
+
+	FOnPhaseChanged OnPhaseChanged;
 
 protected:
 	APlayerGameMode();

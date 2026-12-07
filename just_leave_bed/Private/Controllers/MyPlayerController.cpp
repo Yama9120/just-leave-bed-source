@@ -4,6 +4,7 @@
 #include "GameMode/PlayerGameMode.h"
 #include "UI/Menu/BaseWidget.h"
 #include "UI/Menu/PauseWidget.h"
+#include "UI/HUD/HUDWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -94,6 +95,21 @@ void AMyPlayerController::ApplyMenuInputMode(const FInputProfile& Profile, bool 
 
 	// ゲームのポーズ状態を設定する
 	UGameplayStatics::SetGamePaused(GetWorld(), bPause);
+}
+
+void AMyPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// HUD を生成してビューポートに追加する（表示の切り替えは HUD 側で行う）
+	if (HUDWidgetClass)
+	{
+		UHUDWidget* HUDWidget = CreateWidget<UHUDWidget>(this, HUDWidgetClass);
+		if (HUDWidget)
+		{
+			HUDWidget->AddToViewport();
+		}
+	}
 }
 
 void AMyPlayerController::SetupInputComponent()

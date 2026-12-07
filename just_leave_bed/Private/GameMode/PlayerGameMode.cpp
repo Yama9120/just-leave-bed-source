@@ -137,6 +137,9 @@ void APlayerGameMode::SetPhase(EGamePhase NewPhase)
 			}
 		}
 	}
+
+	// フェーズの変更を通知する
+	OnPhaseChanged.Broadcast(CurrentPhase);
 }
 
 EGamePhase APlayerGameMode::GetCurrentPhase() const
