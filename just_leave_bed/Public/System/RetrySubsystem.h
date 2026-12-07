@@ -13,6 +13,7 @@ class APlayerController;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGameOver);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCheckpointReached);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRetryStarted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLivesChanged, int32, Lives);
 
 /**
  *
@@ -30,12 +31,16 @@ public:
 	// ミス処理の最中か（ミスで物が消えたことを、ギミックが完了と判定しないために使う）
 	bool IsMissInProgress() const { return bMissInProgress; }
 
+	int32 GetLives() const { return CurrentLives; }
+
 	UPROPERTY(BlueprintAssignable)
 	FOnGameOver OnGameOver;
 	UPROPERTY(BlueprintAssignable)
 	FOnCheckpointReached OnCheckpointReached;
 	UPROPERTY(BlueprintAssignable)
 	FOnRetryStarted OnRetryStarted;
+	UPROPERTY(BlueprintAssignable)
+	FOnLivesChanged OnLivesChanged;
 
 private:
 	void StartMissSequence();
@@ -43,6 +48,7 @@ private:
 	void BeginAppearSequence();
 	void EndMissSequence();
 	void RespawnPlayer();
+	void SetLives(int32 NewLives);
 
 	APlayerCharacter* FindPlayerCharacter() const;
 	APlayerController* FindPlayerController() const;

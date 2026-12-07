@@ -2,12 +2,15 @@
 
 #include "UI/HUD/HUDWidget.h"
 #include "GameMode/PlayerGameMode.h"
+#include "System/RetrySubsystem.h"
+#include "Components/TextBlock.h"
 
 void UHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
 	BindPhase();
+	BindLives();
 }
 
 void UHUDWidget::BindPhase()
@@ -37,4 +40,26 @@ void UHUDWidget::HandlePhaseChanged(EGamePhase NewPhase)
 	{
 		SetVisibility(ESlateVisibility::Collapsed);
 	}
+}
+
+void UHUDWidget::BindLives()
+{
+	URetrySubsystem* RetrySubsystem = GetWorld()->GetSubsystem<URetrySubsystem>();
+	if (!RetrySubsystem)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: RetrySubsystem not found. Lives will not be shown."));
+		return;
+	}
+
+	// 生成時点でのライフ数を反映する
+	HandleLivesChanged(RetrySubsystem->GetLives());
+
+	// ライフ数が変化したときに表示を更新する
+	RetrySubsystem->OnLivesChanged.AddDynamic(this, &UHUDWidget::HandleLivesChanged);
+}
+
+void UHUDWidget::HandleLivesChanged(int32 NewLives)
+{
+	// 残りのライフ数を表示する
+	LifeCountText->SetText(FText::AsNumber(NewLives));
 }

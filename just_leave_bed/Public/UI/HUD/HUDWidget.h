@@ -7,6 +7,8 @@
 #include "GameMode/GamePhase.h"
 #include "HUDWidget.generated.h"
 
+class UTextBlock;
+
 /**
  *
  */
@@ -21,4 +23,10 @@ protected:
 private:
 	void BindPhase();
 	void HandlePhaseChanged(EGamePhase NewPhase);
+	void BindLives();
+	UFUNCTION()
+	void HandleLivesChanged(int32 NewLives);
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> LifeCountText;
 };

@@ -46,8 +46,8 @@ void URetrySubsystem::StartMissSequence()
 	bMissInProgress = true;
 	UE_LOG(LogTemp, Log, TEXT("RetrySubsystem: Miss sequence started."));
 
-	// ライフを減らす
-	CurrentLives--;
+	// ライフを減らして通知する
+	SetLives(CurrentLives - 1);
 	UE_LOG(LogTemp, Log, TEXT("RetrySubsystem: Lives remaining: %d / %d."), CurrentLives, MaxLives);
 
 	// 入力はPawnだけ止める（コントローラー側のポーズ操作は効いたままにするため）
@@ -176,6 +176,14 @@ void URetrySubsystem::RespawnPlayer()
 
 	// テレポートの移動量を段差として補間しないように、自前の補間をリセットする
 	Player->ResetSmoothingState();
+}
+
+void URetrySubsystem::SetLives(int32 NewLives)
+{
+	CurrentLives = NewLives;
+
+	// ライフが変化したことを通知する
+	OnLivesChanged.Broadcast(CurrentLives);
 }
 
 APlayerCharacter* URetrySubsystem::FindPlayerCharacter() const
