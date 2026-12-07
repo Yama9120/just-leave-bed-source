@@ -275,6 +275,7 @@ void APlayerGameMode::HandleDreamGameFinished(bool bSuccess)
 void APlayerGameMode::ShowResultWidget()
 {
 	SetPhase(EGamePhase::EGP_Result);
+	OnGameCleared.Broadcast();
 
 	if (ResultWidgetClass)
 	{

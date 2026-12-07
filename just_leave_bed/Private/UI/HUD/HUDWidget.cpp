@@ -4,21 +4,22 @@
 #include "GameMode/PlayerGameMode.h"
 #include "System/RetrySubsystem.h"
 #include "Components/TextBlock.h"
+#include "Animation/WidgetAnimation.h"
 
 void UHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	BindPhase();
+	BindGameMode();
 	BindLives();
 }
 
-void UHUDWidget::BindPhase()
+void UHUDWidget::BindGameMode()
 {
 	APlayerGameMode* GameMode = GetWorld()->GetAuthGameMode<APlayerGameMode>();
 	if (!GameMode)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: PlayerGameMode not found. HUD visibility will not follow the phase."));
+		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: PlayerGameMode not found. HUD will not follow the phase or game clear."));
 		return;
 	}
 
@@ -27,14 +28,22 @@ void UHUDWidget::BindPhase()
 
 	// フェーズ変更後に表示を切り替える
 	GameMode->OnPhaseChanged.AddUObject(this, &UHUDWidget::HandlePhaseChanged);
+	// クリアしたら HUD をフェードアウトする
+	GameMode->OnGameCleared.AddUObject(this, &UHUDWidget::HandleGameCleared);
 }
 
 void UHUDWidget::HandlePhaseChanged(EGamePhase NewPhase)
 {
-	// 3D ゲームフェーズのときだけ HUD を表示する（2D の表示は DreamGameWidget 側で行う）
+	// 3D ゲームフェーズのときだけ フェードインしながら HUD を表示する（2D の表示は DreamGameWidget 側で行う）
 	if (NewPhase == EGamePhase::EGP_3DGame)
 	{
 		SetVisibility(ESlateVisibility::HitTestInvisible);
+		PlayAnimation(FadeInAnim);
+	}
+	// リザルトでは直前の表示を保つ（3D で失敗したときは HUD を残し、2D で失敗したときは非表示のまま）
+	else if (NewPhase == EGamePhase::EGP_Result)
+	{
+		return;
 	}
 	else
 	{
@@ -62,4 +71,10 @@ void UHUDWidget::HandleLivesChanged(int32 NewLives)
 {
 	// 残りのライフ数を表示する
 	LifeCountText->SetText(FText::AsNumber(NewLives));
+}
+
+void UHUDWidget::HandleGameCleared()
+{
+	// フェードインのアニメーションを逆再生して HUD を消す
+	PlayAnimationReverse(FadeInAnim);
 }

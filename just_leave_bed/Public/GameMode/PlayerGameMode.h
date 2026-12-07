@@ -21,6 +21,8 @@ class ULevelSequence;
 
 // フェーズが変わったときの通知
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnPhaseChanged, EGamePhase);
+// ゲームクリア時の通知（HUDの消し方をResultとFailで切り替えるため）
+DECLARE_MULTICAST_DELEGATE(FOnGameCleared);
 
 /**
  *
@@ -44,6 +46,7 @@ public:
 	void StartWakeCutscene();
 
 	FOnPhaseChanged OnPhaseChanged;
+	FOnGameCleared OnGameCleared;
 
 protected:
 	APlayerGameMode();

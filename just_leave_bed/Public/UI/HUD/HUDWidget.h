@@ -8,6 +8,7 @@
 #include "HUDWidget.generated.h"
 
 class UTextBlock;
+class UWidgetAnimation;
 
 /**
  *
@@ -21,12 +22,15 @@ protected:
 	virtual void NativeConstruct() override;
 
 private:
-	void BindPhase();
+	void BindGameMode();
 	void HandlePhaseChanged(EGamePhase NewPhase);
 	void BindLives();
 	UFUNCTION()
 	void HandleLivesChanged(int32 NewLives);
+	void HandleGameCleared();
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> LifeCountText;
+	UPROPERTY(Transient, meta = (BindWidgetAnim))
+	TObjectPtr<UWidgetAnimation> FadeInAnim;
 };
