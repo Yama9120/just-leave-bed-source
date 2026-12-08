@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "UI/HUD/HUDWidget.h"
+#include "UI/HUD/StageProgressWidget.h"
 #include "GameMode/PlayerGameMode.h"
 #include "System/RetrySubsystem.h"
 #include "Components/TextBlock.h"
@@ -12,6 +13,7 @@ void UHUDWidget::NativeConstruct()
 
 	BindGameMode();
 	BindLives();
+	BindProgress();
 }
 
 void UHUDWidget::BindGameMode()
@@ -77,4 +79,41 @@ void UHUDWidget::HandleGameCleared()
 {
 	// フェードインのアニメーションを逆再生して HUD を消す
 	PlayAnimationReverse(FadeInAnim);
+}
+
+void UHUDWidget::BindProgress()
+{
+	APlayerGameMode* GameMode = GetWorld()->GetAuthGameMode<APlayerGameMode>();
+	URetrySubsystem* RetrySubsystem = GetWorld()->GetSubsystem<URetrySubsystem>();
+	if (!GameMode || !RetrySubsystem)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: PlayerGameMode or RetrySubsystem not found. Progress will not be shown."));
+		return;
+	}
+
+	if (GameMode->GetCheckpointCount() <= 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: CheckpointCount is not set in GameMode. Progress will not be shown."));
+		StageProgress->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+
+	// スタートからゴールまでの進捗を表示するため、セクション数を設定する（ゴールも含めるため +1）
+	StageProgress->SetupSections(GameMode->GetCheckpointCount() + 1);
+
+	// 生成時点の進行度は補間せず、その位置に置く
+	StageProgress->SetReached(RetrySubsystem->GetReachedCheckpoint(), true);
+
+	// チェックポイントに到達したときに進行度を更新する
+	RetrySubsystem->OnCheckpointReached.AddDynamic(this, &UHUDWidget::HandleCheckpointReached);
+}
+
+void UHUDWidget::HandleCheckpointReached()
+{
+	URetrySubsystem* RetrySubsystem = GetWorld()->GetSubsystem<URetrySubsystem>();
+	if (RetrySubsystem)
+	{
+		// チェックポイントに到達したときに進行度を更新する
+		StageProgress->SetReached(RetrySubsystem->GetReachedCheckpoint(), false);
+	}
 }

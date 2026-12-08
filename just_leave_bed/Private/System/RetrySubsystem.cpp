@@ -23,11 +23,14 @@ void URetrySubsystem::HandleResult(FGameplayTag ResultTag)
 	}
 }
 
-void URetrySubsystem::RegisterCheckpoint(const FTransform& Transform)
+void URetrySubsystem::RegisterCheckpoint(const FTransform& Transform, int32 Number)
 {
 	RespawnTransform = Transform;
 
-	UE_LOG(LogTemp, Log, TEXT("RetrySubsystem: Checkpoint registered at %s."), *Transform.GetLocation().ToString());
+	UE_LOG(LogTemp, Log, TEXT("RetrySubsystem: Checkpoint %d registered at %s."), Number, *Transform.GetLocation().ToString());
+
+	// 後戻りで前のチェックポイントを通っても進行度が戻らないように、大きいときだけ更新する
+	ReachedCheckpoint = FMath::Max(ReachedCheckpoint, Number);
 
 	// チェックポイント到達時に通知する
 	OnCheckpointReached.Broadcast();

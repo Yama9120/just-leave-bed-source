@@ -25,6 +25,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UArrowComponent> RespawnArrow;
 
+	UPROPERTY(EditInstanceOnly, Category = "Checkpoint")
+	int32 CheckpointNumber = 0;
+
 private:
 	FTransform CalculateRespawnTransform(APlayerCharacter* Player);
 

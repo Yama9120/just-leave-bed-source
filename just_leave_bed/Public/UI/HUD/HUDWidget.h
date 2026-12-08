@@ -9,6 +9,7 @@
 
 class UTextBlock;
 class UWidgetAnimation;
+class UStageProgressWidget;
 
 /**
  *
@@ -28,9 +29,14 @@ private:
 	UFUNCTION()
 	void HandleLivesChanged(int32 NewLives);
 	void HandleGameCleared();
+	void BindProgress();
+	UFUNCTION()
+	void HandleCheckpointReached();
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> LifeCountText;
 	UPROPERTY(Transient, meta = (BindWidgetAnim))
 	TObjectPtr<UWidgetAnimation> FadeInAnim;
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UStageProgressWidget> StageProgress;
 };

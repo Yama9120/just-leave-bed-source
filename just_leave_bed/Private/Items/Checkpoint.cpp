@@ -26,7 +26,7 @@ void ACheckpoint::OnPlayerEnter(APlayerCharacter* Player)
 		{
 			// 矢印のワールド座標での位置と向きを、復帰地点として登録する
 			FTransform ArrowTransform = RespawnArrow->GetComponentTransform();
-			RetrySubsystem->RegisterCheckpoint(ArrowTransform);
+			RetrySubsystem->RegisterCheckpoint(ArrowTransform, CheckpointNumber);
 		}
 		else
 		{

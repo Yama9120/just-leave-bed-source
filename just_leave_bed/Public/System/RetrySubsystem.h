@@ -26,12 +26,14 @@ class JUST_LEAVE_BED_API URetrySubsystem : public UWorldSubsystem
 public:
 	UFUNCTION()
 	void HandleResult(FGameplayTag ResultTag);
-	void RegisterCheckpoint(const FTransform& Transform);
+	void RegisterCheckpoint(const FTransform& Transform, int32 Number);
 
 	// ミス処理の最中か（ミスで物が消えたことを、ギミックが完了と判定しないために使う）
 	bool IsMissInProgress() const { return bMissInProgress; }
-
+	// 現在のライフ数を返す（HUD の初期表示に使う）
 	int32 GetLives() const { return CurrentLives; }
+	// 到達済みのチェックポイントの番号を返す（進行度の表示に使う）
+	int32 GetReachedCheckpoint() const { return ReachedCheckpoint; }
 
 	UPROPERTY(BlueprintAssignable)
 	FOnGameOver OnGameOver;
@@ -63,4 +65,5 @@ private:
 
 	int32 MaxLives = 5;            // 最大ライフ数
 	int32 CurrentLives = MaxLives; // 現在のライフ数
+	int32 ReachedCheckpoint = 0;   // 到達済みのチェックポイントの番号
 };

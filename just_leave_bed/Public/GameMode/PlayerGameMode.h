@@ -21,7 +21,7 @@ class ULevelSequence;
 
 // フェーズが変わったときの通知
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnPhaseChanged, EGamePhase);
-// ゲームクリア時の通知（HUDの消し方をResultとFailで切り替えるため）
+// ゲームクリア時の通知
 DECLARE_MULTICAST_DELEGATE(FOnGameCleared);
 
 /**
@@ -44,6 +44,9 @@ public:
 	void EnterDreamGame();
 	void StartIntroCutscene();
 	void StartWakeCutscene();
+
+	// レベル内のチェックポイントの総数を返す（進行度の表示に使う）
+	int32 GetCheckpointCount() const { return CheckpointCount; }
 
 	FOnPhaseChanged OnPhaseChanged;
 	FOnGameCleared OnGameCleared;
@@ -88,6 +91,10 @@ protected:
 	TObjectPtr<ULevelSequence> WakeCutscene;
 	UPROPERTY(EditDefaultsOnly, Category = "Cutscene")
 	float WakeCameraBlendTime = 0.5f;
+
+	// レベル内のチェックポイントの総数（BP で設定する。ゴールは含めない）
+	UPROPERTY(EditDefaultsOnly, Category = "Progress")
+	int32 CheckpointCount = 0;
 
 private:
 	void HandleDreamGameFinished(bool bSuccess);
