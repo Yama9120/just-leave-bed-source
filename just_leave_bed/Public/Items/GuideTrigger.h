@@ -16,8 +16,10 @@ class JUST_LEAVE_BED_API AGuideTrigger : public APlayerTrigger
 
 protected:
 	virtual void OnPlayerEnter(APlayerCharacter* Player) override;
-	virtual void OnPlayerExit(APlayerCharacter* Player) override;
 
 	UPROPERTY(EditInstanceOnly, Category = "Guide", meta = (MultiLine = true))
 	FText GuideMessage;
+
+private:
+	bool bIsShown = false;
 };

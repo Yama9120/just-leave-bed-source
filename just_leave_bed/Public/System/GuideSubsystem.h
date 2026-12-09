@@ -17,12 +17,8 @@ class JUST_LEAVE_BED_API UGuideSubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
-	void ShowGuide(const FText& Message, const UObject* Source);
-	void HideGuide(const UObject* Source);
+	void ShowGuide(const FText& Message);
 
 	UPROPERTY(BlueprintAssignable)
 	FOnGuideChanged OnGuideChanged;
-
-private:
-	TWeakObjectPtr<const UObject> CurrentSource;
 };
