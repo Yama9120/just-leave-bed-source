@@ -25,13 +25,20 @@ protected:
 private:
 	void BindGameMode();
 	void HandlePhaseChanged(EGamePhase NewPhase);
+
 	void BindLives();
 	UFUNCTION()
 	void HandleLivesChanged(int32 NewLives);
+
 	void HandleGameCleared();
+
 	void BindProgress();
 	UFUNCTION()
 	void HandleCheckpointReached();
+
+	void BindGuide();
+	UFUNCTION()
+	void HandleGuideChanged(const FText& Message);
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> LifeCountText;
@@ -39,4 +46,7 @@ private:
 	TObjectPtr<UWidgetAnimation> FadeInAnim;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UStageProgressWidget> StageProgress;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> GuideText;
 };

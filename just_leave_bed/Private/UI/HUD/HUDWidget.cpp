@@ -4,6 +4,7 @@
 #include "UI/HUD/StageProgressWidget.h"
 #include "GameMode/PlayerGameMode.h"
 #include "System/RetrySubsystem.h"
+#include "System/GuideSubsystem.h"
 #include "Components/TextBlock.h"
 #include "Animation/WidgetAnimation.h"
 
@@ -14,6 +15,7 @@ void UHUDWidget::NativeConstruct()
 	BindGameMode();
 	BindLives();
 	BindProgress();
+	BindGuide();
 }
 
 void UHUDWidget::BindGameMode()
@@ -115,5 +117,35 @@ void UHUDWidget::HandleCheckpointReached()
 	{
 		// チェックポイントに到達したときに進行度を更新する
 		StageProgress->SetReached(RetrySubsystem->GetReachedCheckpoint(), false);
+	}
+}
+
+void UHUDWidget::BindGuide()
+{
+	UGuideSubsystem* GuideSubsystem = GetWorld()->GetSubsystem<UGuideSubsystem>();
+	if (!GuideSubsystem)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HUDWidget: GuideSubsystem not found. Guide message will not be shown."));
+		return;
+	}
+
+	// 生成時点では範囲に入っていないので、文言は出さない（GuideText を非表示にする）
+	HandleGuideChanged(FText::GetEmpty());
+
+	// ガイド文言が変化したときに表示を更新する
+	GuideSubsystem->OnGuideChanged.AddDynamic(this, &UHUDWidget::HandleGuideChanged);
+}
+
+void UHUDWidget::HandleGuideChanged(const FText& Message)
+{
+	// 空の文言なら非表示にし、それ以外は文言を表示する
+	if (Message.IsEmpty())
+	{
+		GuideText->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	else
+	{
+		GuideText->SetVisibility(ESlateVisibility::HitTestInvisible);
+		GuideText->SetText(Message);
 	}
 }
