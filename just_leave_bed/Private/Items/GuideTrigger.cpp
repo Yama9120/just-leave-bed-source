@@ -2,8 +2,39 @@
 
 #include "Items/GuideTrigger.h"
 #include "System/GuideSubsystem.h"
+#include "Gimmicks/Gimmick.h"
+
+void AGuideTrigger::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// ターゲットのギミックが設定されていなければ、範囲に入ったときに文言を出すので、ここでは何もしない
+	if (!TargetGimmick)
+	{
+		return;
+	}
+
+	// ターゲットのギミックが完了したときに文言を出す
+	TargetGimmick->OnCompleted.AddDynamic(this, &AGuideTrigger::HandleTargetCompleted);
+}
 
 void AGuideTrigger::OnPlayerEnter(APlayerCharacter* Player)
+{
+	// ターゲットのギミックが設定されているときは、範囲に入っても文言を出さない（ギミック完了時に出すため）
+	if (TargetGimmick)
+	{
+		return;
+	}
+
+	ShowMessage();
+}
+
+void AGuideTrigger::HandleTargetCompleted()
+{
+	ShowMessage();
+}
+
+void AGuideTrigger::ShowMessage()
 {
 	// 一度文言を出したトリガーは反応しない
 	if (bIsShown)
@@ -21,6 +52,6 @@ void AGuideTrigger::OnPlayerEnter(APlayerCharacter* Player)
 	// 文言を出したことを記録する
 	bIsShown = true;
 
-	// プレイヤーがトリガーに入ったときにガイド文言を表示する
+	// このトリガーの文言で、表示中の文言を置き換える
 	GuideSubsystem->ShowGuide(GuideMessage);
 }
