@@ -3,8 +3,8 @@
 #include "UI/HUD/StageProgressWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/ProgressBar.h"
-#include "Components/HorizontalBox.h"
-#include "Components/HorizontalBoxSlot.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Components/Image.h"
 #include "Components/Spacer.h"
 
@@ -17,18 +17,18 @@ void UStageProgressWidget::SetupSections(int32 Count)
 
 	for (int32 i = 0; i < SectionCount; i++)
 	{
-		// 区間1つ分の空白（Fill にすると空白どうしが同じ幅になり、マーカーが等間隔に並ぶ）
+		// 区間1つ分の空白（Fill にすると空白どうしが同じ高さになり、マーカーが等間隔に並ぶ）
 		USpacer* SectionSpacer = WidgetTree->ConstructWidget<USpacer>();
-		UHorizontalBoxSlot* SpacerSlot = SectionBox->AddChildToHorizontalBox(SectionSpacer);
+		UVerticalBoxSlot* SpacerSlot = SectionBox->AddChildToVerticalBox(SectionSpacer);
 		SpacerSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
-		// 最後の区間の後ろはゴールなので、マーカーは置かない
+		// 最後の区間の先はゴールなので、マーカーは置かない
 		if (i < SectionCount - 1)
 		{
 			UImage* MarkerImage = WidgetTree->ConstructWidget<UImage>();
 			MarkerImage->SetBrush(MarkerBrush);
-			UHorizontalBoxSlot* MarkerSlot = SectionBox->AddChildToHorizontalBox(MarkerImage);
-			MarkerSlot->SetVerticalAlignment(VAlign_Center);
+			UVerticalBoxSlot* MarkerSlot = SectionBox->AddChildToVerticalBox(MarkerImage);
+			MarkerSlot->SetHorizontalAlignment(HAlign_Center);
 		}
 	}
 }
@@ -54,11 +54,11 @@ void UStageProgressWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 	// 塗りとアイコンの位置を表示中の割合に合わせる
 	FillBar->SetPercent(DisplayRatio);
 
-	// バーとアイコンの幅を取得する（作られた直後はレイアウト前で 0 のことがあるので、毎フレーム取得する）
-	const float BarWidth = FillBar->GetCachedGeometry().GetLocalSize().X;
-	const float IconWidth = PositionIcon->GetCachedGeometry().GetLocalSize().X;
+	// バーとアイコンの高さを取得する（作られた直後はレイアウト前で 0 のことがあるので、毎フレーム取得する）
+	const float BarHeight = FillBar->GetCachedGeometry().GetLocalSize().Y;
+	const float IconHeight = PositionIcon->GetCachedGeometry().GetLocalSize().Y;
 
-	// アイコンの中心が、バー上の表示中の割合の位置に来るようにずらす
-	const float IconX = BarWidth * DisplayRatio - IconWidth * 0.5f;
-	PositionIcon->SetRenderTranslation(FVector2D(IconX, 0.0f));
+	// アイコンの中心が、バー上の表示中の割合の位置に来るように上へずらす（画面の Y は下向きが正なので、上へはマイナス）
+	const float IconY = BarHeight * DisplayRatio - IconHeight * 0.5f;
+	PositionIcon->SetRenderTranslation(FVector2D(0.0f, -IconY));
 }

@@ -8,7 +8,7 @@
 #include "StageProgressWidget.generated.h"
 
 class UProgressBar;
-class UHorizontalBox;
+class UVerticalBox;
 class UImage;
 
 /**
@@ -30,7 +30,7 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UProgressBar> FillBar;
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UHorizontalBox> SectionBox;
+	TObjectPtr<UVerticalBox> SectionBox;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> PositionIcon;
 
