@@ -7,9 +7,11 @@
 #include "GameMode/GamePhase.h"
 #include "HUDWidget.generated.h"
 
+class AActor;
 class UTextBlock;
 class UWidgetAnimation;
 class UStageProgressWidget;
+class UCompassBarWidget;
 
 /**
  *
@@ -39,14 +41,18 @@ private:
 	void BindGuide();
 	UFUNCTION()
 	void HandleGuideChanged(const FText& Message);
+	UFUNCTION()
+	void HandleTargetChanged(AActor* Target);
+
+	UPROPERTY(Transient, meta = (BindWidgetAnim))
+	TObjectPtr<UWidgetAnimation> FadeInAnim;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> LifeCountText;
-	UPROPERTY(Transient, meta = (BindWidgetAnim))
-	TObjectPtr<UWidgetAnimation> FadeInAnim;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UStageProgressWidget> StageProgress;
-
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> GuideText;
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UCompassBarWidget> CompassBar;
 };

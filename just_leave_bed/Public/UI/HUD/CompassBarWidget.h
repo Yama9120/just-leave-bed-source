@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "CompassBarWidget.generated.h"
 
+class AActor;
 class UImage;
 class UMaterialInstanceDynamic;
 
@@ -17,15 +18,24 @@ class JUST_LEAVE_BED_API UCompassBarWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
+public:
+	void SetTarget(AActor* NewTarget);
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 private:
+	void UpdateTargetMarker(float CameraYaw);
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> StripImage;
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> TargetMarker;
 	UPROPERTY(EditDefaultsOnly, Category = "Compass")
 	float HalfAngle = 50.0f;
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> StripMaterial;
+
+	TWeakObjectPtr<AActor> Target;
 };

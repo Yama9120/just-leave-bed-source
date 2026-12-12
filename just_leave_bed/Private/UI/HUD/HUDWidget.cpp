@@ -2,6 +2,7 @@
 
 #include "UI/HUD/HUDWidget.h"
 #include "UI/HUD/StageProgressWidget.h"
+#include "UI/HUD/CompassBarWidget.h"
 #include "GameMode/PlayerGameMode.h"
 #include "System/RetrySubsystem.h"
 #include "System/GuideSubsystem.h"
@@ -131,9 +132,13 @@ void UHUDWidget::BindGuide()
 
 	// 生成時点では範囲に入っていないので、文言は出さない（GuideText を非表示にする）
 	HandleGuideChanged(FText::GetEmpty());
+	// 最初は目的地を出さない（生成時点で指示が出ていることはないため）
+	HandleTargetChanged(nullptr);
 
 	// ガイド文言が変化したときに表示を更新する
 	GuideSubsystem->OnGuideChanged.AddDynamic(this, &UHUDWidget::HandleGuideChanged);
+	// 目的地が変わったら、コンパスバーに渡す
+	GuideSubsystem->OnTargetChanged.AddDynamic(this, &UHUDWidget::HandleTargetChanged);
 }
 
 void UHUDWidget::HandleGuideChanged(const FText& Message)
@@ -148,4 +153,10 @@ void UHUDWidget::HandleGuideChanged(const FText& Message)
 		GuideText->SetVisibility(ESlateVisibility::HitTestInvisible);
 		GuideText->SetText(Message);
 	}
+}
+
+void UHUDWidget::HandleTargetChanged(AActor* Target)
+{
+	// 目的地が変わったら、コンパスバーに渡す
+	CompassBar->SetTarget(Target);
 }
