@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Items/GuideTrigger.h"
+#include "Items/GuidePin.h"
 #include "System/GuideSubsystem.h"
 #include "Gimmicks/Gimmick.h"
 
@@ -52,6 +53,6 @@ void AGuideTrigger::ShowMessage()
 	// 文言を出したことを記録する
 	bIsShown = true;
 
-	// このトリガーの文言で、表示中の文言を置き換える
-	GuideSubsystem->ShowGuide(GuideMessage);
+	// このトリガーの文言とピンで、表示中の指示を置き換える
+	GuideSubsystem->ShowGuide(GuideMessage, GuidePins);
 }

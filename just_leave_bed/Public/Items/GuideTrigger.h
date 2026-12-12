@@ -7,6 +7,7 @@
 #include "GuideTrigger.generated.h"
 
 class AGimmick;
+class AGuidePin;
 
 /**
  *
@@ -24,6 +25,8 @@ protected:
 	FText GuideMessage;
 	UPROPERTY(EditInstanceOnly, Category = "Guide")
 	TObjectPtr<AGimmick> TargetGimmick;
+	UPROPERTY(EditInstanceOnly, Category = "Guide")
+	TArray<TObjectPtr<AGuidePin>> GuidePins;
 
 private:
 	UFUNCTION()
