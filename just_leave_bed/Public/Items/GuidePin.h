@@ -14,6 +14,11 @@ class JUST_LEAVE_BED_API AGuidePin : public APlayerTrigger
 {
 	GENERATED_BODY()
 
+public:
+	UFUNCTION(BlueprintNativeEvent, Category = "Guide")
+	void OnTargetStateChanged(bool bIsTarget);
+
 protected:
 	virtual void OnPlayerEnter(APlayerCharacter* Player) override;
+	virtual void OnTargetStateChanged_Implementation(bool bIsTarget);
 };

@@ -34,4 +34,5 @@ private:
 	UPROPERTY()
 	TArray<TWeakObjectPtr<AGuidePin>> CurrentPins;
 	int32 PinIndex = 0;
+	TWeakObjectPtr<AGuidePin> TargetPin;
 };

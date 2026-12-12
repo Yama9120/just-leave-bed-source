@@ -40,15 +40,29 @@ void UGuideSubsystem::ReachPin(const AGuidePin* Pin)
 
 void UGuideSubsystem::NotifyTarget()
 {
-	AActor* Target = nullptr;
+	AGuidePin* NewPin = nullptr;
 
 	// 今のピンを目的地として通知する（ピンがない、またはアンロードされて消えていれば nullptr）
 	if (CurrentPins.IsValidIndex(PinIndex))
 	{
-		Target = CurrentPins[PinIndex].Get();
+		NewPin = CurrentPins[PinIndex].Get();
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("GuideSubsystem: Target changed to %s."), Target ? *Target->GetName() : TEXT("None"));
+	// 目的地が変わったら、前のピンには外れたことを、新しいピンには目的地になったことを伝える（見た目の表示は BP 側で行う）
+	if (NewPin != TargetPin.Get())
+	{
+		if (TargetPin.IsValid())
+		{
+			TargetPin->OnTargetStateChanged(false);
+		}
+		if (NewPin)
+		{
+			NewPin->OnTargetStateChanged(true);
+		}
+		TargetPin = NewPin;
+	}
 
-	OnTargetChanged.Broadcast(Target);
+	UE_LOG(LogTemp, Log, TEXT("GuideSubsystem: Target changed to %s."), NewPin ? *NewPin->GetName() : TEXT("None"));
+
+	OnTargetChanged.Broadcast(NewPin);
 }

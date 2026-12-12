@@ -15,3 +15,7 @@ void AGuidePin::OnPlayerEnter(APlayerCharacter* Player)
 	// このピンに到達したことを通知する
 	GuideSubsystem->ReachPin(this);
 }
+
+void AGuidePin::OnTargetStateChanged_Implementation(bool bIsTarget)
+{
+}
