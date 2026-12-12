@@ -21,6 +21,7 @@ class JUST_LEAVE_BED_API UGuideSubsystem : public UWorldSubsystem
 
 public:
 	void ShowGuide(const FText& Message, const TArray<TObjectPtr<AGuidePin>>& Pins);
+	void ReachPin(const AGuidePin* Pin);
 
 	UPROPERTY(BlueprintAssignable)
 	FOnGuideChanged OnGuideChanged;

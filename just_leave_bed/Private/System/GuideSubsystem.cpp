@@ -22,6 +22,22 @@ void UGuideSubsystem::ShowGuide(const FText& Message, const TArray<TObjectPtr<AG
 	NotifyTarget();
 }
 
+void UGuideSubsystem::ReachPin(const AGuidePin* Pin)
+{
+	// 現在の指示のピンの中で、到達したピンが何番目かを探す
+	const int32 ReachedIndex = CurrentPins.IndexOfByKey(Pin);
+
+	// 今の指示に含まれないピン、またはすでに通り過ぎたピンなら何もしない（後戻りで案内を戻さないため）
+	if (ReachedIndex == INDEX_NONE || ReachedIndex < PinIndex)
+	{
+		return;
+	}
+
+	// 着いたピンの次へ進める（途中のピンを飛ばして先のピンに着いた場合も、その次から案内する）
+	PinIndex = ReachedIndex + 1;
+	NotifyTarget();
+}
+
 void UGuideSubsystem::NotifyTarget()
 {
 	AActor* Target = nullptr;

@@ -7,11 +7,13 @@
 #include "GuidePin.generated.h"
 
 /**
- * 
+ *
  */
 UCLASS()
 class JUST_LEAVE_BED_API AGuidePin : public APlayerTrigger
 {
 	GENERATED_BODY()
-	
+
+protected:
+	virtual void OnPlayerEnter(APlayerCharacter* Player) override;
 };
