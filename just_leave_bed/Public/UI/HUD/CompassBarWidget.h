@@ -27,11 +27,16 @@ protected:
 
 private:
 	void UpdateTargetMarker(float CameraYaw);
+	void ShowOnlyMarker(UImage* Marker);
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> StripImage;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> TargetMarker;
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> OffLeftMarker;
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> OffRightMarker;
 	UPROPERTY(EditDefaultsOnly, Category = "Compass")
 	float HalfAngle = 50.0f;
 	UPROPERTY()

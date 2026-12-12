@@ -63,7 +63,7 @@ void UCompassBarWidget::UpdateTargetMarker(float CameraYaw)
 	// 目的地がない（指示にピンがない、またはアンロードされた）ときは表示しない
 	if (!TargetActor || !Player)
 	{
-		TargetMarker->SetVisibility(ESlateVisibility::Collapsed);
+		ShowOnlyMarker(nullptr);
 		return;
 	}
 
@@ -74,16 +74,37 @@ void UCompassBarWidget::UpdateTargetMarker(float CameraYaw)
 	// カメラの向きとの差を -180〜180° で求める（プラスなら右）
 	const float DeltaYaw = FMath::FindDeltaAngleDegrees(CameraYaw, TargetYaw);
 
-	// 目的地が表示範囲外なら非表示
-	if (FMath::Abs(DeltaYaw) > HalfAngle)
+	// 目的地が範囲より左にあるときは、左端に「≪＋菱形」を出す（範囲に戻るまで出し続ける）
+	if (DeltaYaw < -HalfAngle)
 	{
-		TargetMarker->SetVisibility(ESlateVisibility::Collapsed);
+		ShowOnlyMarker(OffLeftMarker);
 		return;
 	}
+	// 目的地が範囲より右にあるときは、右端に「菱形＋≫」を出す
+	else if (DeltaYaw > HalfAngle)
+	{
+		ShowOnlyMarker(OffRightMarker);
+		return;
+	}
+	// 範囲内なら、帯の中央から差に比例した分だけ横にずらして菱形を出す（帯の端が HalfAngle にあたる）
+	else if (FMath::Abs(DeltaYaw) <= HalfAngle)
+	{
+		const float Width = StripImage->GetCachedGeometry().GetLocalSize().X;
+		const float Offset = DeltaYaw / HalfAngle * Width * 0.5f;
+		TargetMarker->SetRenderTranslation(FVector2D(Offset, 0.0f));
+		ShowOnlyMarker(TargetMarker);
+	}
+}
 
-	// 帯の中央から、差に比例した分だけ横にずらす（帯の端が HalfAngle にあたる）
-	const float Width = StripImage->GetCachedGeometry().GetLocalSize().X;
-	const float Offset = DeltaYaw / HalfAngle * Width * 0.5f;
-	TargetMarker->SetRenderTranslation(FVector2D(Offset, 0.0f));
-	TargetMarker->SetVisibility(ESlateVisibility::HitTestInvisible);
+void UCompassBarWidget::ShowOnlyMarker(UImage* Marker)
+{
+	// 範囲内の菱形・左端・右端のうち、指定した1つだけを表示する（nullptr ならすべて非表示）
+	TargetMarker->SetVisibility(ESlateVisibility::Collapsed);
+	OffLeftMarker->SetVisibility(ESlateVisibility::Collapsed);
+	OffRightMarker->SetVisibility(ESlateVisibility::Collapsed);
+
+	if (Marker)
+	{
+		Marker->SetVisibility(ESlateVisibility::HitTestInvisible);
+	}
 }
