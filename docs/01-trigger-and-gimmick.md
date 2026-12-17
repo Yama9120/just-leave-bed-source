@@ -115,6 +115,15 @@ void AGimmick::HandleSectionEnd()
 TargetGimmick->OnCompleted.AddDynamic(this, &ABlockingWall::HandleTargetCompleted);
 ```
 
+あとから足した `AGuideTrigger`（次の指示を出すトリガー）も、同じ合図を聞いています。ギミックが完了したら「次はここへ向かえ」と表示します。ギミック側のコードは変えていません。
+
+[`GuideTrigger.cpp`](../just_leave_bed/Private/Items/GuideTrigger.cpp)
+
+```cpp
+// ターゲットのギミックが完了したときに文言を出す
+TargetGimmick->OnCompleted.AddDynamic(this, &AGuideTrigger::HandleTargetCompleted);
+```
+
 
 ## 数値だけで作れる場面
 

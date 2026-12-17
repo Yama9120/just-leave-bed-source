@@ -70,6 +70,8 @@ classDiagram
     APlayerTrigger <|-- AStageTransitionTrigger
     APlayerTrigger <|-- AGoal
     APlayerTrigger <|-- ABaseItem
+    APlayerTrigger <|-- AGuideTrigger
+    APlayerTrigger <|-- AGuidePin
     APlayerTrigger <|-- AGimmick
     APlayerTrigger <|-- AMovingObject
     AGimmick <|-- ALauncher
@@ -80,7 +82,14 @@ classDiagram
     ABlockingWall ..> AGimmick : 完了を聞く
     AMovingObject ..> UResultReceiver : 結果を報告
     UResultReceiver ..> URetrySubsystem : デリゲートで通知
+    AGuideTrigger ..> AGimmick : 完了を聞く
+    AGuideTrigger ..> UGuideSubsystem : 指示を出す
+    AGuidePin ..> UGuideSubsystem : 到達を伝える
+    URetrySubsystem ..> UHUDWidget : デリゲートで通知
+    UGuideSubsystem ..> UHUDWidget : デリゲートで通知
 ```
+
+土台を作ったあとに足したのが、案内（`AGuideTrigger` / `AGuidePin`）と HUD です。どちらも既存のクラスは変更せず、`APlayerTrigger` の子を足し、すでにあるデリゲートに登録するだけで作れました。
 
 | クラス | 役割 | コード | 解説 |
 |---|---|---|---|
@@ -91,6 +100,9 @@ classDiagram
 | `AMovingObject` / `AEquipItem` | 飛んでくる物体／ボタンで装備できる物体 | [.h](just_leave_bed/Public/Gimmicks/MovingObject.h) / [.cpp](just_leave_bed/Private/Gimmicks/MovingObject.cpp) | [02](docs/02-result-notification.md) |
 | `UResultReceiver` | 結果を受け取る窓口。演出を出して通知する | [.h](just_leave_bed/Public/Characters/ResultReceiver.h) / [.cpp](just_leave_bed/Private/Characters/ResultReceiver.cpp) | [02](docs/02-result-notification.md) |
 | `URetrySubsystem` | 残機・チェックポイント・ミスからの復帰 | [.h](just_leave_bed/Public/System/RetrySubsystem.h) / [.cpp](just_leave_bed/Private/System/RetrySubsystem.cpp) | [02](docs/02-result-notification.md) |
+| `AGuideTrigger` / `AGuidePin` | 範囲に入ったとき、またはギミックの完了時に、次の指示と目的地を出す | [.h](just_leave_bed/Public/Items/GuideTrigger.h) / [.cpp](just_leave_bed/Private/Items/GuideTrigger.cpp) | [01](docs/01-trigger-and-gimmick.md) |
+| `UGuideSubsystem` | 表示中の指示と、今の目的地を管理して通知する | [.h](just_leave_bed/Public/System/GuideSubsystem.h) / [.cpp](just_leave_bed/Private/System/GuideSubsystem.cpp) | [02](docs/02-result-notification.md) |
+| `UHUDWidget` | 残機・進行度・指示・コンパスの表示。通知を聞いて更新するだけ | [.h](just_leave_bed/Public/UI/HUD/HUDWidget.h) / [.cpp](just_leave_bed/Private/UI/HUD/HUDWidget.cpp) | [02](docs/02-result-notification.md) |
 | `APlayerCharacter` | 2つのメッシュの構成、段差の補間 | [.h](just_leave_bed/Public/Characters/PlayerCharacter.h) / [.cpp](just_leave_bed/Private/Characters/PlayerCharacter.cpp) | [03](docs/03-character-visual-mesh.md) / [05](docs/05-step-smoothing.md) |
 | `UStageStreamingSubsystem` | サブレベルの読み込み・解放 | [.h](just_leave_bed/Public/System/StageStreamingSubsystem.h) / [.cpp](just_leave_bed/Private/System/StageStreamingSubsystem.cpp) | [04](docs/04-level-streaming.md) |
 
@@ -104,8 +116,9 @@ classDiagram
 | ゲームの一連の流れ（タイトル → 2D → 3D → リザルト） | 実装済み |
 | 3D パートのギミック（避ける・キャッチする・進路妨害） | 実装済み。種類と配置を増やす予定 |
 | 2D 夢パート | 枠と、ミニゲーム1種のみ。ミニゲームは今後追加 |
-| 2D から 3D への切り替え（ムービーからそのまま操作へ） | 実装中 |
-| 残機の UI、装備できるタイミングの表示 | 未実装 |
+| 2D から 3D への切り替え（ムービーからそのまま操作へ） | 実装済み |
+| HUD（残機、進行度、指示と目的地のコンパス、操作ガイド） | 実装済み |
+| 装備できるタイミングの表示 | 未実装 |
 | 外（Street）のステージ | 簡易版。広いステージに差し替える予定 |
 
 

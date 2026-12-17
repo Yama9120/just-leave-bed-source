@@ -129,6 +129,30 @@ ResultReceiver->OnResult.AddDynamic(RetrySubsystem, &URetrySubsystem::HandleResu
 - **実際に効いた場面**：最初はエフェクト表示だけでした。あとからミス処理（残機）を足したとき、物体もレシーバーも変更せず、聞き手を1行登録しただけで済みました。
 
 
+## 同じ形で HUD を足した
+
+あとから HUD（残機、進行度、指示、コンパス）を足したときも、同じ形を使いました。ゲームの状態を持つ側がデリゲートで知らせ、HUD は聞いて表示を変えるだけです。状態を持つ側は、HUD があることを知りません。
+
+| 知らせる側 | デリゲート | HUD の表示 |
+|---|---|---|
+| `URetrySubsystem` | `OnLivesChanged` | 残機 |
+| `URetrySubsystem` | `OnCheckpointReached` | 進行度のバー |
+| `UGuideSubsystem` | `OnGuideChanged` | 指示の文言 |
+| `UGuideSubsystem` | `OnTargetChanged` | コンパスの目的地 |
+
+[`HUDWidget.cpp`](../just_leave_bed/Private/UI/HUD/HUDWidget.cpp)
+
+```cpp
+// 生成時点でのライフ数を反映する
+HandleLivesChanged(RetrySubsystem->GetLives());
+
+// ライフ数が変化したときに表示を更新する
+RetrySubsystem->OnLivesChanged.AddDynamic(this, &UHUDWidget::HandleLivesChanged);
+```
+
+`OnCheckpointReached` は、もともとギミックのリセット用に作ったデリゲートです（[01](01-trigger-and-gimmick.md)）。進行度のバーは、そこに聞き手を1つ足しただけです。
+
+
 ## 足すときの手順
 
 - **新しい結果の種類**：タグを1つ定義し、対応表（`UResultEffectTable`）にエフェクトを登録する。
