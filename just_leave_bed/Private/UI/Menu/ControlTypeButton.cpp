@@ -9,6 +9,11 @@ UTexture2D* UControlTypeButton::GetGuideTexture() const
 	return GuideTexture;
 }
 
+ECommonInputType UControlTypeButton::GetInputType() const
+{
+	return InputType;
+}
+
 void UControlTypeButton::SetCurrent(bool bCurrent)
 {
 	bIsCurrent = bCurrent;

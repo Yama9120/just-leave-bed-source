@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UI/Menu/BaseWidget.h"
+#include "CommonInputTypeEnum.h"
 #include "PauseWidget.generated.h"
 
 class UImage;
@@ -21,6 +22,7 @@ class JUST_LEAVE_BED_API UPauseWidget : public UBaseWidget
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
 	virtual void OnButtonReStartClicked(UMenuButton* Button);
 	UFUNCTION()
 	void OnControlTypeClicked(UMenuButton* Button);
@@ -32,6 +34,8 @@ protected:
 
 private:
 	void SelectControlType(UControlTypeButton* Target);
+	void OnInputMethodChanged(ECommonInputType NewInputType);
+	void SelectByInputType(ECommonInputType InputType);
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UControlTypeButton>> ControlTypeButtons;
