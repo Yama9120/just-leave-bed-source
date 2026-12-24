@@ -44,7 +44,5 @@ protected:
 
 	UFUNCTION()
 	void HandleInnerClicked();
-
-private:
-	void ApplyStyle(bool bSelected);
+	virtual void ApplyStyle(bool bSelected);
 };
