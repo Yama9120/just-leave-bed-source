@@ -88,7 +88,7 @@ void UMenuButton::HandleInnerClicked()
 
 void UMenuButton::ApplyStyle(bool bSelected)
 {
-	if (!Style && !Background && !LabelText)
+	if (!Style || !Background || !LabelText)
 	{
 		return;
 	}
