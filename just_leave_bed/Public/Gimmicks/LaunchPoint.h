@@ -10,6 +10,7 @@ class AMovingObject;
 class UArrowComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLaunchFinished);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnThrowStarted);
 
 UCLASS()
 class JUST_LEAVE_BED_API ALaunchPoint : public AActor
@@ -28,6 +29,10 @@ public:
 
 	FOnLaunchFinished OnLaunchFinished;
 
+	// 物体を出す前の通知（投げる人がアニメーションを始めるため。物体を出す WindupTime 秒前に送る）
+	UPROPERTY(BlueprintAssignable)
+	FOnThrowStarted OnThrowStarted;
+
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TSubclassOf<AMovingObject> ObjectClass;
@@ -43,9 +48,13 @@ protected:
 	// 発射回数
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "0", EditCondition = "Interval > 0"))
 	int32 Count = 0;
+	// 投げ始めから物を出すまでの秒数
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "0.0", Units = "s"))
+	float WindupTime = 0.0f;
 
 private:
 	void OnTimer();
+	void StartThrow();
 
 	UFUNCTION()
 	void HandleObjectDestroyed(AActor* DestroyedActor);
@@ -54,6 +63,7 @@ private:
 	TArray<TWeakObjectPtr<AMovingObject>> SpawnedObjects;
 
 	FTimerHandle Timer;
+	FTimerHandle FireTimer;
 	int32 FireCount = 0;
 
 	int32 LaunchedCount;

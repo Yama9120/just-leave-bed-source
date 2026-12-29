@@ -54,28 +54,41 @@ void ALaunchPoint::Launch()
 	LaunchedCount = 0;
 	bLaunching = true;
 
-	if (Interval <= 0.0f && Delay <= 0.0f)
+	// 投げ始めは、物体を出す時刻より WindupTime 秒だけ前にする
+	float WaitTime = FMath::Max(0.0f, Delay - WindupTime);
+
+	if (Delay < WindupTime)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("LaunchPoint %s: Delay is shorter than WindupTime. The first launch is delayed to WindupTime."), *GetName());
+	}
+	if (Interval > 0.0f && Interval < WindupTime)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("LaunchPoint %s: Interval is shorter than WindupTime. Some launches will be skipped."), *GetName());
+	}
+
+	if (Interval <= 0.0f && WaitTime <= 0.0f)
 	{
 		// 間隔も遅延もない場合は即座に発射
-		Fire();
+		StartThrow();
 	}
-	else if (Interval <= 0.0f && Delay > 0.0f)
+	else if (Interval <= 0.0f && WaitTime > 0.0f)
 	{
-		// 遅延のみがある場合は、遅延後に一度だけ発射
-		GetWorldTimerManager().SetTimer(Timer, this, &ALaunchPoint::Fire, Delay, false);
+		// 待ち時間のみの場合は、待ち時間後に一度だけ投げ始める
+		GetWorldTimerManager().SetTimer(Timer, this, &ALaunchPoint::StartThrow, WaitTime, false);
 	}
 	else if (Interval > 0.0f)
 	{
-		// 間隔がある場合は、遅延後に指定回数発射する（遅延はあってもなくても、Delay秒だけ遅延する）
+		// 間隔がある場合は、待ち時間後から間隔ごとに投げ始める（回数は OnTimer で数える）
 		FireCount = 0;
-		GetWorldTimerManager().SetTimer(Timer, this, &ALaunchPoint::OnTimer, Interval, true, Delay);
+		GetWorldTimerManager().SetTimer(Timer, this, &ALaunchPoint::OnTimer, Interval, true, WaitTime);
 	}
 }
 
 void ALaunchPoint::StopLaunch()
 {
-	// 遅れ・間隔の発射を止める
+	// 遅れ・間隔の発射と、投げ始めのあとの発射予定を止める
 	GetWorldTimerManager().ClearTimer(Timer);
+	GetWorldTimerManager().ClearTimer(FireTimer);
 
 	// 発射中フラグを下ろす
 	bLaunching = false;
@@ -96,12 +109,29 @@ void ALaunchPoint::StopLaunch()
 
 void ALaunchPoint::OnTimer()
 {
-	Fire();
+	StartThrow();
 	FireCount++;
 
 	if (Count > 0 && FireCount >= Count)
 	{
 		GetWorldTimerManager().ClearTimer(Timer);
+	}
+}
+
+void ALaunchPoint::StartThrow()
+{
+	// 投げる人がアニメーションを始められるように、物体を出す前に通知する
+	OnThrowStarted.Broadcast();
+
+	if (WindupTime <= 0.0f)
+	{
+		// 手を離すまでの時間がなければ、すぐに物体を出す
+		Fire();
+	}
+	else
+	{
+		// 手を離す時刻に物体を出す
+		GetWorldTimerManager().SetTimer(FireTimer, this, &ALaunchPoint::Fire, WindupTime, false);
 	}
 }
 
